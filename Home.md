@@ -65,6 +65,6 @@ here.
 | Image rejection, after a TX quad calibration | **44–60 dBc** |
 | TX mute depth | at least **75 dB** — every reading hit the noise floor |
 | Gain slopes (56 of them) | within **1.7%** of 1.000 dB/dB |
-| FPGA, stock build | 72/220 DSP48s, 11 896 LUTs, WNS **+0.205 ns** |
+| FPGA, default build | 94/220 DSP48s, 12 521 LUTs, WNS **+0.215 ns** (both RX channels filtered; `STOCK_RX_FILTER=1` gives 72 and +0.205) |
 
 Full data: [measured-performance.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/measured-performance.md).
