@@ -1,12 +1,20 @@
 # Fishball7020 / PlutoSky devkit
 
-A Zynq **XC7Z020** and an **AD9361**, sold under several names, reverse-engineered
-far enough that every file on the SD card builds from source — and your own logic
+The **PlutoSky R1** — also sold as **7020-SDR**, **Fishball7020**,
+**PlutoSky_7020_AD936X_SDR** and **Fish-Wan**. A Zynq **XC7Z020** and an
+**AD9361**, reverse-engineered far enough that every file on the SD card builds
+from source — and your own logic
 can sit *inside* the radio's datapath rather than beside it.
 
 > **Is this your board?** `iio_attr -S` must say
 > `FISH Ball PlutoSDR Rev.A (Z7020-AD9361)`. A Z7010, an AD9363 or another Rev
 > uses different pins and will not work with this firmware unchanged.
+>
+> The R1 ships in more than one configuration. The distributor sells it *with*
+> and *without* a power amplifier, and with an AD9361 **or** an AD9363. This
+> firmware targets the **AD9361** variant, and every RF figure here assumes the
+> **PA is fitted** — on a board without it, the transmit power numbers overstate
+> what leaves the connector.
 
 ## What do you want to do?
 
