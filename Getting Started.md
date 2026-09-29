@@ -18,6 +18,25 @@ If nothing appears, see [networking.md](https://github.com/matsvandamme/fishball
 live in QSPI flash, **not** on the SD card, which is why reflashing does not
 reset them and why the card's `uEnv.txt` is a decoy.
 
+**Then stop typing that password.** You are about to type it a few hundred times:
+
+```bash
+./devkit ssh-key                 # from the repo root
+ssh fishball
+```
+
+It makes a key used for **this board and nothing else**, installs it, and adds
+an `ssh fishball` shorthand. The last step logs in with `BatchMode`, which cannot
+fall back to a password, so a pass proves the key did the work.
+
+Why a dedicated key: this board has a published root password and sits on
+whatever network you put it on. Your everyday key opens your other machines; a
+key used for one board can be deleted without consequence. Leave the password
+enabled until key login is proven — this board has no working `systemctl reboot`
+and no console without the FTDI cable, so locking yourself out means a card
+reader. Full reasoning:
+[networking.md#logging-in-without-a-password](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/networking.md#logging-in-without-a-password).
+
 ## 2. Find out what it is running — before believing anything about it
 
 Two firmwares exist and they behave differently. Always establish which:
