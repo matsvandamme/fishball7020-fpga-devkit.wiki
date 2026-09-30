@@ -48,7 +48,21 @@ gh release download v1.7 -p system_top.xsa \
 ./devkit build --xsa $PWD/system_top.xsa --hdl-only
 ```
 
-This path was re-run with `XILINX_DIR=/nonexistent`, no `$DISPLAY` and nothing
+**The modern target always works this way** — it never runs Vivado, and builds
+its own `BOOT.bin` (FSBL, U-Boot and bootgen, the same sources as the factory
+target) from the XSA you give it:
+
+```bash
+# run from: the repo root
+./devkit setup --target modern
+./devkit container build --target modern --xsa "$(./firmware-modern/fetch-pinned-xsa.sh)"
+```
+
+`fetch-pinned-xsa.sh` fetches the factory release XSA that
+`firmware-modern/factory-xsa.pin` names (v1.7) and checks its sha256. From that XSA
+the modern `BOOT.bin` reproduces v1.7's own: FSBL and bitstream byte-identical.
+
+The factory path was re-run with `XILINX_DIR=/nonexistent`, no `$DISPLAY` and nothing
 from AMD on `PATH`, and produced the same `BOOT.bin` a board had booted.
 See [building-without-vivado.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/building-without-vivado.md).
 

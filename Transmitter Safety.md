@@ -20,7 +20,7 @@ let the board's own TX→RX leakage into the result.
 | | |
 |---|---|
 | **Device-tree default** | `adi,tx-attenuation-mdB = 89750`, applied by `ad9361_setup()` **before any userspace runs** |
-| **Boot quiesce** | `fishball-rf-quiesce` (Debian) / `tx_quiesce` in `S21misc` (Buildroot) |
+| **Boot quiesce** | `fishball-rf-quiesce` (Debian) / `tx_quiesce` in `S21misc` (Buildroot). On Debian, **iiod does not start unless it succeeded** — no proven mute, no SDR service |
 | **Stream teardown** | patch 0004 returns the DAC to DDS when a buffer is torn down |
 | **Starve mute** | `tx_starve_timeout_ms = 250` — if the program feeding a normal stream dies, TX mutes within 250 ms |
 | **Gain not clobbered** | patch 0005 — an attenuation set before streaming survives the unmute |
@@ -36,7 +36,7 @@ tree cannot.
 | | |
 |---|---|
 | `tx_temp_limit` | **0 = OFF.** Nothing refuses to transmit when the die is hot. |
-| `tx_cyclic_timeout_ms` | **0 = OFF**, deliberately — outliving its program is what a cyclic transmit is *for* |
+| `tx_cyclic_timeout_ms` | **0 = OFF in the driver**, deliberately — outliving its program is what a cyclic transmit is *for*. **But this devkit's Debian root arms it at 60000 (60 s) at every boot**, from `fishball-rf-quiesce` |
 
 To arm the thermal cutout (millidegrees, so 70 °C is 70000):
 

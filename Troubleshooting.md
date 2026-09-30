@@ -37,6 +37,13 @@ restart loop. Fixed 2026-09-28 by masking logind plus
 → 41 s. If you have it, your rootfs predates the fix — rebuild it
 (`firmware-modern/debian/build.sh`) and rewrite the card.
 
+**ssh works, but nothing can open the radio (Debian).** iiod was held back on
+purpose: it `Requires=fishball-rf-quiesce`, so if the boot-time transmitter mute
+could not be proven there is no SDR service at all. The network and USB console
+still come up. `journalctl -b -u fishball-rf-quiesce -u iiod` on the board says
+why; fix it and reboot. Do not start iiod by hand — that skips the one check that
+says the transmitter is quiet.
+
 **The radio ignores your settings.** Look at `/mnt/jffs2/autorun.sh` — QSPI
 flash, runs at every boot, survives reflashing, appears in no source tree.
 

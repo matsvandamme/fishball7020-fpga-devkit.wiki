@@ -7,18 +7,40 @@ Both are maintained. They are not versions of each other.
 | kernel | **5.15.0**, the vendor's fork of a fork | **6.12.0 LTS**, Analog Devices `main` |
 | device tree | 1003-line flat file, decompiled from the factory `.dtb` | **228-line overlay** on ADI's `zynq-pluto-sdr.dtsi` |
 | userspace | Buildroot, busybox, **RAM disk** | **Debian 13 trixie armhf + systemd**, on ext4 |
-| holds the bitstream | **yes** — the only source of `BOOT.bin` | no |
+| FPGA design | **built here**, from source, with Vivado | **imported** from an XSA — never runs Vivado |
+| builds `BOOT.bin` | yes | **yes**, from the XSA you give it (since [#9](https://github.com/matsvandamme/fishball7020-fpga-devkit/issues/9)) |
 | release | [v1.7](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v1.7) | [v2.0](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v2.0) |
 
 **Use `firmware-modern/` unless you specifically want the factory
 reconstruction.** It is the recommended target.
 
+## One command set, a `--target` flag
+
+`./devkit` drives both. **Factory is the default**; add `--target modern` to
+`setup`, `build`, `verify`, `flash`, `doctor`, `status` and `write-card`:
+
+```bash
+# run from: the repo root
+./devkit setup --target modern      # ~0.6 GB: ADI's kernel + U-Boot/FSBL sources, no Buildroot
+./devkit container build --target modern --xsa "$(./firmware-modern/fetch-pinned-xsa.sh)"
+./devkit verify --target modern     # BOOT.bin's partitions, read back out of it
+./devkit flash --target modern --boot-only     # or --kernel-only, --dtb-only
+```
+
+`container` supplies the ARM cross-compiler most desktops lack; drop it if you
+have `gcc-arm-linux-gnueabi`. **`--xsa` is required** — the XSA is the FPGA design,
+and releases carry different ones, so there is no silent default.
+`fetch-pinned-xsa.sh` downloads the one a modern release is built from (the factory
+release named in `firmware-modern/factory-xsa.pin`, currently **v1.7**) and checks
+its sha256. Given the same XSA, the modern `BOOT.bin` is the factory one rebuilt:
+FSBL and bitstream byte-identical, U-Boot differing only in its build date.
+
 ## Why the factory target still exists
 
 Three reasons, and none of them is nostalgia:
 
-1. **It holds the only bitstream.** `firmware-modern/` has no FPGA build; its
-   `BOOT.bin` comes from here.
+1. **It is where FPGA designs are made.** `firmware-modern/` builds its own
+   `BOOT.bin`, but only from an XSA — a Vivado build here, or a factory release.
 2. **It is the boot fallback.** The card's `uEnv.txt` runs
    `sdboot_debian || run sdboot_ramdisk`. If the Debian `uImage` is missing or
    corrupt — the failure a bad card write actually causes — the Buildroot ramdisk
@@ -26,7 +48,8 @@ Three reasons, and none of them is nostalgia:
    reader. It does **not** catch a root filesystem that fails to mount; that
    happens long after U-Boot has handed over.
 3. **Five of the 17 patches live in its rootfs**, including `tx_quiesce`, which
-   mutes both transmitters before anything can stream.
+   mutes both transmitters before anything can stream. (The Debian root has its
+   own, `fishball-rf-quiesce` — and iiod does not start unless it succeeded.)
 
 ## Why ADI's 6.12 and not mainline
 

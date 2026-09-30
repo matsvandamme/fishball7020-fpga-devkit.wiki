@@ -24,3 +24,17 @@ guess, and the gate exists to stop one being published.
 
 `--require-board`, not `--board`: plain `verify --board` exits with the *build's*
 verdict, so a board that is unreachable left that gate passing unconditionally.
+
+For the modern target it sha256-compares every published boot file against
+`/boot` on the running board, and checks both transmitters read −89.75 dB.
+
+**From the next v2.x, a modern release ships `BOOT.bin` too** (decided
+2026-09-30, [#9](https://github.com/matsvandamme/fishball7020-fpga-devkit/issues/9)).
+The modern target never runs Vivado, so its `BOOT.bin` is built from the XSA of
+the factory release that
+[`firmware-modern/factory-xsa.pin`](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/firmware-modern/factory-xsa.pin)
+names — currently **v1.7** — and the workflow refuses any other: the XSA's hash
+must match the pin *and* that release's own asset, and the bitstream inside
+`BOOT.bin` must be byte-identical to it. So a v2.x carries **v1.7's FPGA design**,
+which is older than what `main` builds, until the pin is moved to a newer factory
+release. v2.0 has no `BOOT.bin`; take it from a v1.x release.

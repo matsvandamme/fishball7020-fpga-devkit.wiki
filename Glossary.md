@@ -11,7 +11,7 @@ Jargon this project cannot avoid, defined once.
 | **U-Boot** | Loads Linux from the SD card and hands over. |
 | **BOOT.bin** | One file containing FSBL + bitstream + U-Boot. What the Zynq's BootROM reads first. |
 | **bitstream** | The compiled FPGA design (`system_top.bit`), loaded into the PL by the FSBL. |
-| **XSA** | Hardware platform — a zip holding the bitstream plus the board-specific processor setup (`ps7_init.c`). Given one, you can build firmware without running Vivado. |
+| **XSA** | Hardware platform — a zip holding the bitstream plus the board-specific processor setup (`ps7_init.c`). Given one, you can build firmware without running Vivado — the modern target always does (`--xsa`). |
 | **ps7_init.c** | Board-specific DDR and clock setup, generated from the FPGA design. The FSBL compiles it. Not the same as `ps7_init_gpl.c`, which is U-Boot's twin. |
 | **embeddedsw** | AMD's public source for the FSBL and its drivers (MIT). Replaced Vitis here in September 2026. |
 | **bootgen** | Packages FSBL + bitstream + U-Boot into `BOOT.bin`. Built from AMD's Apache-2.0 source. |
