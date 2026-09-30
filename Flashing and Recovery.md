@@ -44,6 +44,7 @@ Two writers, for the two layouts:
 ./devkit write-card --target modern --dry-run /dev/sdX   # the device checks, nothing written
 sudo ./devkit write-card --target modern /dev/sdX
 sudo ./devkit write-card --target modern --image card.img  # a NEW image file, for testing
+sudo ./devkit write-card --target modern --from "$HOME/Downloads" /dev/sdX  # a downloaded release
 ```
 
 Both refuse anything that is not a removable **whole disk** and make you type the

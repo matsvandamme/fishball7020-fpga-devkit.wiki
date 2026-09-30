@@ -41,8 +41,9 @@ restart loop. Fixed 2026-09-28 by masking logind plus
 purpose: it `Requires=fishball-rf-quiesce`, so if the boot-time transmitter mute
 could not be proven there is no SDR service at all. The network and USB console
 still come up. `journalctl -b -u fishball-rf-quiesce -u iiod` on the board says
-why; fix it and reboot. Do not start iiod by hand — that skips the one check that
-says the transmitter is quiet.
+why; fix it, then `systemctl start iiod` (it re-runs the quiesce first and starts
+only if it passes) or reboot. Never run `/usr/sbin/iiod` directly — that is the
+one way around the check that says the transmitter is quiet.
 
 **The radio ignores your settings.** Look at `/mnt/jffs2/autorun.sh` — QSPI
 flash, runs at every boot, survives reflashing, appears in no source tree.

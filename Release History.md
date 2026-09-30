@@ -38,3 +38,11 @@ must match the pin *and* that release's own asset, and the bitstream inside
 `BOOT.bin` must be byte-identical to it. So a v2.x carries **v1.7's FPGA design**,
 which is older than what `main` builds, until the pin is moved to a newer factory
 release. v2.0 has no `BOOT.bin`; take it from a v1.x release.
+
+Because every file must match what the board booted, **cutting a v2.x means the
+board runs the `BOOT.bin` built from the pin first** — v1.7's FPGA design, not
+`main`'s newer one. A dry run
+(`gh workflow run release.yml -f tag=main -f target=modern -f dry_run=true`)
+refuses until then, and says how to rebuild. To write a card from a v2.x
+download: `sudo ./write-card.sh --from "$HOME/Downloads" /dev/sdX`, which checks
+every boot file against the release's `SHA256SUMS` first.
