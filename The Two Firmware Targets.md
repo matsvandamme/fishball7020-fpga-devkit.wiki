@@ -27,8 +27,9 @@ reconstruction.** It is the recommended target.
 ./devkit flash --target modern --boot-only     # or --kernel-only, --dtb-only
 ```
 
-`container` supplies the ARM cross-compiler most desktops lack; drop it if you
-have `gcc-arm-linux-gnueabi`. **`--xsa` is required** — the XSA is the FPGA design,
+`container` supplies an ARM cross-compiler; drop it if you have
+`gcc-arm-linux-gnueabi` or `arm-linux-gnueabihf-gcc`. The Debian root is built
+separately, on your PC: `./devkit build --target modern --rootfs-only`. **`--xsa` is required** — the XSA is the FPGA design,
 and releases carry different ones, so there is no silent default.
 `fetch-pinned-xsa.sh` downloads the one a modern release is built from (the factory
 release named in `firmware-modern/factory-xsa.pin`, currently **v1.7**) and checks
@@ -37,19 +38,18 @@ FSBL and bitstream byte-identical, U-Boot differing only in its build date.
 
 ## Why the factory target still exists
 
-Three reasons, and none of them is nostalgia:
-
 1. **It is where FPGA designs are made.** `firmware-modern/` builds its own
    `BOOT.bin`, but only from an XSA — a Vivado build here, or a factory release.
-2. **It is the boot fallback.** The card's `uEnv.txt` runs
+2. **It can be the boot fallback.** When the card also carries the Buildroot
+   ramdisk (`write-card` adds it if a factory build exists), `uEnv.txt` runs
    `sdboot_debian || run sdboot_ramdisk`. If the Debian `uImage` is missing or
-   corrupt — the failure a bad card write actually causes — the Buildroot ramdisk
-   brings the board up so you can fix it over the network instead of with a card
-   reader. It does **not** catch a root filesystem that fails to mount; that
-   happens long after U-Boot has handed over.
-3. **Five of the 17 patches live in its rootfs**, including `tx_quiesce`, which
-   mutes both transmitters before anything can stream. (The Debian root has its
-   own, `fishball-rf-quiesce` — and iiod does not start unless it succeeded.)
+   corrupt, the ramdisk brings the board up so you can fix it over the network.
+   It does **not** catch a root filesystem that fails to mount; that happens
+   after U-Boot has handed over.
+3. **It is the byte-for-byte factory reconstruction**, which the provenance
+   claim rests on. Five of its 18 patches live in its root filesystem, including
+   `tx_quiesce`, which mutes both transmitters at boot. (The Debian root has its
+   own, `fishball-rf-quiesce`, and iiod does not start unless it succeeded.)
 
 ## Why ADI's 6.12 and not mainline
 
@@ -58,22 +58,23 @@ Mainline does not carry the AD9361 driver, and that is the *smaller* half.
 probes `BLOCK_FREE_IOCTL` to enable the high-speed path and falls back to
 `read()/write()` **silently** without it — which would break `gpio-check`, the
 self-test's loopback tone and every MCP transmit tool, with no error message.
-Mainline would have been a functional regression dressed as an upgrade.
 
 ## Is the behaviour the same?
 
-The IIO contract was diffed device-by-device, channel-by-channel. The whole
-residual delta is **nine lines**, and all seven transmitter-safety attributes are
-present reading their 5.15 values. One of those nine turned out to be 5.15 being
-the broken one: four `label` attributes existed but always returned `-ENOSYS`.
+Yes, for everything a host tool uses. Diffing every IIO device, channel and
+attribute between the two kernels leaves **nine lines**, and all seven
+transmitter-safety attributes are present with their 5.15 values. Four of those
+lines are `label` attributes that exist on 5.15 but always return `-ENOSYS`.
+[modern-kernel.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/modern-kernel.md) has the list.
 
 ## Which is on the board right now?
 
 ```bash
+# run on the board
 cat /proc/version
 test -f /etc/debian_version && echo Debian || echo Buildroot
 ```
 
-One thing genuinely differs and is the one place a hard-coded number breaks:
+One thing differs and is the one place a hard-coded number breaks:
 **the sysfs GPIO base moved** — 906 on 5.15, 512 on 6.12. The libgpiod line
 number is 72 on both, because that is a property of the bitstream.

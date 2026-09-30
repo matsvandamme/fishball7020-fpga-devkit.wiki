@@ -2,25 +2,23 @@
 
 ## What you actually have to install
 
-As of **v1.7** the answer changed, and most older write-ups about this board are
-now wrong. Nothing from AMD is required to *rebuild* the firmware:
+Nothing from AMD is required to *rebuild* the firmware (since v1.7; older
+write-ups about this board say otherwise):
 
 | | needed? | runs? |
 |---|---|---|
 | **Vivado 2022.2** | only to synthesise the bitstream — and not even installed if you use `--xsa` | no, with `--xsa` |
-| **Vitis** | **no.** Nothing here uses it; the `xsct` path was deleted 2026-09-28 | no |
+| **Vitis** | **no.** Nothing here uses it | no |
 | `gcc-arm-none-eabi` + `libnewlib-arm-none-eabi` | yes — builds the boot loader | yes |
-| `gcc-arm-linux-gnueabi` | yes — builds Linux and U-Boot | yes |
+| `gcc-arm-linux-gnueabi` or `arm-linux-gnueabihf-gcc` | yes — builds Linux and U-Boot | yes |
 | `g++` + `libssl-dev` | yes — builds `bootgen` (~5 s) | yes |
 | AMD's embeddedsw and bootgen | fetched and built by `./devkit setup` | yes |
 
-> **`gnueabi`, not `gnueabihf`.** The hard-float package makes U-Boot fail with
-> `unrecognized -march target: armv5` on a board that is ARMv7. The cause is
-> three steps away: Ubuntu's hard-float compiler defaults to
-> `-mfloat-abi=hard`, U-Boot probes `-march=armv7-a` which specifies no FPU,
-> and `cc-option` falls through to `armv5`, which GCC 11 does not accept.
-> Neither U-Boot nor the kernel uses floating point. `./devkit doctor` names this
-> mistake specifically.
+> **Either ARM Linux compiler works.** The build compiles U-Boot with
+> `-mfloat-abi=soft`, so the hard-float `gnueabihf` compiler (what Arch and most
+> distros package) passes U-Boot's `-march=armv7-a` check. For the factory
+> target prefer `gcc-arm-linux-gnueabi`: only it rebuilds the factory kernel
+> byte for byte, and the build prints a note when it falls back.
 
 Full instructions: [building.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/building.md).
 
@@ -43,6 +41,7 @@ Full instructions: [building.md](https://github.com/matsvandamme/fishball7020-fp
 Given a hardware platform from a release, `--xsa` skips stage 1 entirely:
 
 ```bash
+# run from: the repo root
 gh release download v1.7 -p system_top.xsa \
   --repo matsvandamme/fishball7020-fpga-devkit
 ./devkit build --xsa $PWD/system_top.xsa --hdl-only
@@ -61,12 +60,10 @@ target) from the XSA you give it:
 `fetch-pinned-xsa.sh` fetches the factory release XSA that
 `firmware-modern/factory-xsa.pin` names (v1.7) and checks its sha256. From that XSA
 the modern `BOOT.bin` reproduces v1.7's own: FSBL and bitstream byte-identical.
+The factory `--xsa` build also produces the same `BOOT.bin` with no AMD tool
+installed. See [building-without-vivado.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/building-without-vivado.md).
 
-The factory path was re-run with `XILINX_DIR=/nonexistent`, no `$DISPLAY` and nothing
-from AMD on `PATH`, and produced the same `BOOT.bin` a board had booted.
-See [building-without-vivado.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/building-without-vivado.md).
-
-## Two traps that cost hours
+## Two traps
 
 * **Delete the Vivado project before any HDL or coefficient change.**
   `build_hdl.tcl` reuses an existing `pluto.xpr` rather than re-running
@@ -82,5 +79,5 @@ See [building-without-vivado.md](https://github.com/matsvandamme/fishball7020-fp
 Yes, to within the clock. A clean clone of the same commit reproduces
 `BOOT.bin` to **5 bytes** — U-Boot's build timestamp — with the FSBL loadable
 image and the bitstream **bit-identical**. The device tree recompiles
-byte-for-byte identical to a factory unit's, which is a load-bearing provenance
-claim: see [provenance.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/provenance.md).
+byte-for-byte identical to a factory unit's, which the provenance claim rests
+on: see [provenance.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/provenance.md).

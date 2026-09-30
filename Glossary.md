@@ -16,7 +16,7 @@ Jargon this project cannot avoid, defined once.
 | **embeddedsw** | AMD's public source for the FSBL and its drivers (MIT). Replaced Vitis here in September 2026. |
 | **bootgen** | Packages FSBL + bitstream + U-Boot into `BOOT.bin`. Built from AMD's Apache-2.0 source. |
 | **BSP** | Board Support Package — the drivers the FSBL needs to talk to the UART, SD controller and so on. |
-| **cross-compiler** | A compiler that runs on your PC but produces code for another processor. `gcc-arm-none-eabi` targets the bare-metal FSBL; `gcc-arm-linux-gnueabi` targets Linux and U-Boot. |
+| **cross-compiler** | A compiler that runs on your PC but produces code for another processor. `gcc-arm-none-eabi` targets the bare-metal FSBL; `gcc-arm-linux-gnueabi` (or `arm-linux-gnueabihf-gcc`) targets Linux and U-Boot. |
 | **IIO** | Industrial I/O — the Linux subsystem for ADCs, DACs and sensors. The AD9361 and the FPGA's capture/playback blocks all appear here. |
 | **iiod** | The daemon that serves IIO over the network, on TCP 30431. Every host tool talks to it. |
 | **sysfs** | `/sys` — a filesystem that is really a driver interface. Reading a file calls into the kernel; the size and timestamp are meaningless. |

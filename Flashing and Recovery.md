@@ -29,18 +29,19 @@ partition, not a file on `/boot` — use `write-card` for that.
 | HDL / block design | `--hdl-only` (factory), or `./devkit build --target modern --boot-only --xsa FILE` | `BOOT.bin` |
 | a kernel driver | the kernel alone (~2 min) | `uImage` |
 | device tree | the dtb | `devicetree.dtb` |
-| rootfs | Buildroot, or the Debian rootfs | `uramdisk.image.gz` / the ext4 root |
+| rootfs | Buildroot (`./devkit build`), or the Debian root (`./devkit build --target modern --rootfs-only`) | `uramdisk.image.gz` with `flash --rootfs-only` / the ext4 root with `write-card` |
 
 ## Making a card from scratch
 
 Two writers, for the two layouts:
 
 ```bash
+# run from: the repo root
 # FACTORY: one FAT32 partition, boots the Buildroot ramdisk, self-contained
 ./tools/make-sd-card.sh /dev/sdX --dry-run
 ./tools/make-sd-card.sh /dev/sdX
 
-# DEBIAN: vfat /boot + ext4 root, from the repo root
+# DEBIAN: vfat /boot + ext4 root
 ./devkit write-card --target modern --dry-run /dev/sdX   # the device checks, nothing written
 sudo ./devkit write-card --target modern /dev/sdX
 sudo ./devkit write-card --target modern --image card.img  # a NEW image file, for testing
@@ -56,20 +57,18 @@ any is still mounted or in use as swap.
 it) and nothing else — it checks the file is a bootable `BOOT.bin` first, and warns
 if its FPGA bitstream differs from the card you are overwriting.
 
-`write-card.sh` additionally refuses a `rootfs.tar` older than `overlay/` and
-names the files that would be missing — because a card written from a day-old tar
-once shipped without the `systemd-logind` mask and booted in 75 s instead of 14 s
-with nothing warning.
+`write-card` also refuses a `rootfs.tar` older than `firmware-modern/debian/overlay/`
+and names the files that would be missing: a stale root silently drops fixes that
+are in the overlay.
 
 ## Recovery
 
 **A bad `BOOT.bin` removes the network route entirely** — it lives inside
 `BOOT.bin`, so if the board will not boot, the only way in is a card reader.
 
-That is why the safe way to try a new boot loader is a **second card**: write it,
-swap it in, and if it does not come up, swap back. Nothing was written to the
-card that works. Keeping a spare factory card made with `make-sd-card.sh` is
-worth doing *before* you need it.
+So the safe way to try a new boot loader is a **second card**: write it, swap it
+in, and if it does not come up, swap back. Make a spare factory card with
+`make-sd-card.sh` before you need it.
 
 The **BOOT DIP switch** (next to `RST`) selects SD (`0 0`, the default), QSPI
 (`1 0`) or JTAG (`1 1`).

@@ -29,20 +29,19 @@ depend on what else is installed.
 ## Why the kernel toolchain is the distro's
 
 Buildroot supplied two things: the root filesystem and a prebuilt Linaro 7.3
-toolchain. Only the first is Buildroot's job. Moving the second to
-`gcc-arm-linux-gnueabi` removed stage `[1b/7]` and took Buildroot out of every
-build except the rootfs.
+toolchain. Only the first is Buildroot's job. With the distro's ARM Linux
+compiler (`gcc-arm-linux-gnueabi` or `arm-linux-gnueabihf-gcc`) building U-Boot
+and the kernel, Buildroot is needed only for the factory root filesystem.
 
-It also fixed a reproducibility bug: Vivado's `settings64.sh` puts Vitis's
-`gnu/` on `PATH`, so the FSBL was compiled by Xilinx's GCC 11.2 on a machine
-that had Vitis and the distro's 10.3 on one that did not — same sources, two
-binaries, silently. The FSBL build now strips Xilinx directories from `PATH`.
+The FSBL build strips every Xilinx directory from `PATH`. Vivado's
+`settings64.sh` puts Vitis's own GCC there, and otherwise the same sources would
+compile differently depending on whether Vitis is installed.
 
 ## Why Buildroot is still here
 
-See [[The Two Firmware Targets]]. Short version: it holds the only bitstream, it
-is the boot fallback, and five patches live in its rootfs including the
-transmitter quiesce.
+See [[The Two Firmware Targets]]. Short version: the factory target is where the
+FPGA design is built, it is the byte-for-byte factory reconstruction, and its
+ramdisk can be the boot fallback on a Debian card.
 
 ## Why libiio is pinned on the Debian target
 
@@ -57,10 +56,10 @@ anything internet-facing.
 
 ## Why the device tree is not casually changed
 
-It recompiles byte-for-byte identical to the factory board's, which is a
-load-bearing provenance claim. Patch 0008 (`gpio-line-names`) is the single
-deliberate exception, kept as its own patch so dropping it restores the factory
-`.dtb`.
+On the factory target it recompiles byte-for-byte identical to the factory
+board's, which the provenance claim rests on. Patches 0008 (`gpio-line-names`)
+and 0011 (probe-time attenuation) are the two exceptions, each kept as its own
+patch so dropping them restores the factory `.dtb`.
 
 ## Why releases are gated on the board
 

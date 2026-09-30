@@ -21,7 +21,7 @@ can sit *inside* the radio's datapath rather than beside it.
 | | |
 |---|---|
 | **I just unboxed it** | [[Getting Started]] — find it, check it is healthy, learn what not to do |
-| **I want a working board without building anything** | [Releases](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/latest) — copy five files onto a card |
+| **I want a working board without building anything** | [v1.7](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v1.7) (factory): copy five files onto a card · [the latest release](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/latest) (modern): write it with `./devkit write-card` · see [[Flashing and Recovery]] |
 | **I want to change the kernel or a driver** | [[Building the Firmware]] · [kernel.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/kernel.md) |
 | **I want to change the FPGA** | [block-design.md](https://github.com/matsvandamme/fishball7020-fpga-devkit/blob/main/docs/block-design.md) · [Fabric School](https://matsvandamme.github.io/fishball7020-fpga-devkit/course/) |
 | **I want to transmit** | **[[Transmitter Safety]] first** — this board has a power amplifier |
@@ -34,12 +34,13 @@ can sit *inside* the radio's datapath rather than beside it.
 # run from: the repo root
 ./devkit doctor     # can this machine build? answers in a second
 ./devkit setup      # fetch sources, embeddedsw and bootgen; apply patches
-./devkit build      # seven stages, ~20 min
+./devkit build      # seven stages, 45-90 min with Vivado
 ./devkit flash      # onto the running board, backed up and md5-verified
 ```
 
-`./devkit verify --board` is the only thing that proves the board runs what you
-built. **Never use DFU** — it cannot deliver an HDL change and has bricked units
+These act on the factory target; add `--target modern` for the recommended
+modern one ([[The Two Firmware Targets]]). `./devkit verify --board` is the only
+thing that proves the board runs what you built. **Never use DFU** — it cannot deliver an HDL change and has bricked units
 here.
 
 ## What makes this different from the vendor firmware
@@ -49,8 +50,10 @@ here.
   `gcc-arm-none-eabi`, and `bootgen` is built from AMD's Apache-2.0
   [source](https://github.com/Xilinx/bootgen). Vivado synthesises the bitstream
   and nothing else — and with a released `.xsa`, not even that.
-* **A transmitter that is off unless you are transmitting**, and that mutes
-  itself within 250 ms if the program feeding it dies. See [[Transmitter Safety]].
+* **A transmitter that comes up muted** and mutes itself within 250 ms if the
+  program feeding it dies. It is not "off unless you are transmitting": every
+  power-on emits a few milliseconds before any software runs. See
+  [[Transmitter Safety]].
 * **A current kernel** — Linux 6.12 LTS from Analog Devices, on Debian 13, in
   place of the vendor's 5.15 on a busybox ramdisk. See [[The Two Firmware Targets]].
 * **A self-test that answers "is this board damaged?"** with measurements.
