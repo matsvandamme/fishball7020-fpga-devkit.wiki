@@ -9,7 +9,7 @@ Both are maintained. They are not versions of each other.
 | userspace | Buildroot, busybox, **RAM disk** | **Debian 13 trixie armhf + systemd**, on ext4 |
 | FPGA design | **built here**, from source, with Vivado | **imported** from an XSA — never runs Vivado |
 | builds `BOOT.bin` | yes | **yes**, from the XSA you give it (since [#9](https://github.com/matsvandamme/fishball7020-fpga-devkit/issues/9)) |
-| release | [v1.7](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v1.7) | [v2.1](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v2.1) |
+| release | [v1.7](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v1.7) | [v2.2](https://github.com/matsvandamme/fishball7020-fpga-devkit/releases/tag/v2.2) |
 
 **Use `firmware-modern/` unless you specifically want the factory
 reconstruction.** It is the recommended target.
